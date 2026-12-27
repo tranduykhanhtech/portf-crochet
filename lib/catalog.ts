@@ -1,16 +1,18 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { createSupabasePublicClient } from "./supabase";
-import { seedProducts } from "./seedProducts";
 import type { CrochetProduct } from "./types";
 
 export interface CatalogResult {
   products: CrochetProduct[];
-  source: "remote" | "seed";
+  source: "remote" | "error";
+  error?: string;
 }
 
 export async function getCatalogProducts(): Promise<CatalogResult> {
+  noStore();
   const client = createSupabasePublicClient();
   if (!client) {
-    return { products: seedProducts, source: "seed" };
+    return { products: [], source: "error", error: "Database unavailable" };
   }
 
   try {
@@ -20,12 +22,20 @@ export async function getCatalogProducts(): Promise<CatalogResult> {
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      return { products: seedProducts, source: "seed" };
+    if (error || !data) {
+      return {
+        products: [],
+        source: "error",
+        error: error?.message || "Failed to load products",
+      };
     }
 
     return { products: data as CrochetProduct[], source: "remote" };
-  } catch {
-    return { products: seedProducts, source: "seed" };
+  } catch (err) {
+    return {
+      products: [],
+      source: "error",
+      error: err instanceof Error ? err.message : "Failed to load products",
+    };
   }
 }

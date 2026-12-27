@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { createSupabasePublicClient } from "./supabase";
 import { defaultSiteSettings, mergeSiteSettings, type SiteSettings } from "./defaultSiteSettings";
 
@@ -7,6 +8,7 @@ export interface SiteSettingsResult {
 }
 
 export async function getSiteSettings(): Promise<SiteSettingsResult> {
+  noStore();
   const client = createSupabasePublicClient();
   if (!client) {
     return { settings: defaultSiteSettings, source: "default" };

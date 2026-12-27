@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/adminAuth";
 import { getCatalogProducts } from "@/lib/catalog";
@@ -29,7 +30,9 @@ function normalizeColors(value: unknown): string[] {
 
 export async function GET() {
   const result = await getCatalogProducts();
-  return NextResponse.json(result);
+  return NextResponse.json(result, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -115,6 +118,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidatePath("/");
+  revalidatePath("/ctrl-portf");
   return NextResponse.json({ source: "remote", product: data }, { status: 201 });
 }
 
@@ -209,6 +214,8 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidatePath("/");
+  revalidatePath("/ctrl-portf");
   return NextResponse.json({ source: "remote", product: data });
 }
 
@@ -228,5 +235,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidatePath("/");
+  revalidatePath("/ctrl-portf");
   return NextResponse.json({ source: "remote", deleted: id });
 }

@@ -494,7 +494,20 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
           </div>
 
           {/* Product Grid */}
-          {filteredProducts.length === 0 ? (
+          {initialProducts.length === 0 ? (
+            <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#f7f5ef] px-6 py-16 text-center">
+              <p className="text-lg font-medium">
+                {locale === "vi"
+                  ? "Bộ sưu tập đang được cập nhật"
+                  : "Our collection is being updated"}
+              </p>
+              <p className="mt-2 text-sm text-[#66645e]">
+                {locale === "vi"
+                  ? "Nhắn trực tiếp qua Instagram hoặc Email bên dưới để hỏi các mẫu mới nhất nhé."
+                  : "Message us on Instagram or Email below to see the latest handmade pieces."}
+              </p>
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#f7f5ef] px-6 py-16 text-center">
               <p className="text-lg font-medium">{t.collection.emptyTitle}</p>
               <p className="mt-2 text-sm text-[#66645e]">{t.collection.emptyDesc}</p>

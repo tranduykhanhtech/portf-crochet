@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
@@ -166,6 +167,7 @@ function BilingualInputs({
 }
 
 export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleProps) {
+  const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -307,7 +309,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
 
   const refreshProducts = useCallback(async () => {
     try {
-      const res = await fetch("/api/products");
+      const res = await fetch("/api/products", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.products)) setProducts(data.products);
@@ -400,6 +402,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Lưu thất bại");
+      router.refresh();
       setNotice({ kind: "ok", text: "Đã lưu & xuất bản thay đổi!" });
     } catch (err) {
       setNotice({
@@ -450,7 +453,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
     setSaving(true);
     setNotice(null);
 
-    const isEditing = Boolean(productForm.id && !productForm.id.startsWith("seed-"));
+    const isEditing = Boolean(productForm.id);
     const method = isEditing ? "PATCH" : "POST";
 
     const payload = {
@@ -498,6 +501,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
       if (!res.ok) throw new Error(data.error || "Lưu sản phẩm thất bại");
 
       await refreshProducts();
+      router.refresh();
       setEditorOpen(false);
       setNotice({
         kind: "ok",
@@ -524,6 +528,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Cập nhật thất bại");
       setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, status: nextStatus } : p)));
+      router.refresh();
       setNotice({ kind: "ok", text: "Đã cập nhật trạng thái." });
     } catch (err) {
       setNotice({
@@ -544,6 +549,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Xóa thất bại");
       setProducts((prev) => prev.filter((p) => p.id !== id));
+      router.refresh();
       setNotice({ kind: "ok", text: "Đã xóa sản phẩm." });
     } catch (err) {
       setNotice({
@@ -1287,6 +1293,23 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
 
           {/* SINGLE TASK 7: PRODUCTS */}
           {activeTab === "products" && (
+            products.length === 0 ? (
+              <div className="rounded-[1.5rem] border border-dashed border-black/20 bg-white px-6 py-16 text-center">
+                <p className="text-base font-semibold">Chưa có sản phẩm nào</p>
+                <p className="mt-2 text-xs text-[#66645e]">
+                  Nhấn nút bên dưới để thêm sản phẩm thật đầu tiên vào hệ thống.
+                </p>
+                <div className="mt-5 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={openCreateProduct}
+                    className="primary-cta inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#11110f] bg-[#11110f] px-5 py-2.5 text-xs font-semibold text-white"
+                  >
+                    <Plus className="size-3.5" /> Thêm sản phẩm mới
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {products.map((p) => (
                 <article
@@ -1350,6 +1373,7 @@ export function AdminConsole({ initialProducts, initialSettings }: AdminConsoleP
                 </article>
               ))}
             </div>
+            )
           )}
 
           {/* SINGLE TASK 8: CONTACT & SOCIAL */}

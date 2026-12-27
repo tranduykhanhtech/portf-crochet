@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getCatalogProducts } from "@/lib/catalog";
-import { defaultSiteSettings } from "@/lib/defaultSiteSettings";
-import { seedProducts } from "@/lib/seedProducts";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { AdminConsole } from "@/components/AdminConsole";
 
@@ -27,10 +25,9 @@ export default function HiddenAdminPage() {
   return (
     <Suspense
       fallback={
-        <AdminConsole
-          initialProducts={seedProducts}
-          initialSettings={defaultSiteSettings}
-        />
+        <main className="grid min-h-svh place-items-center bg-[#f7f5ef] text-sm text-[#5b5a54]">
+          Đang tải dữ liệu...
+        </main>
       }
     >
       <AdminLoader />

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/adminAuth";
 import { mergeSiteSettings, type SiteSettings } from "@/lib/defaultSiteSettings";
@@ -5,7 +6,9 @@ import { getSiteSettings } from "@/lib/siteSettings";
 
 export async function GET() {
   const result = await getSiteSettings();
-  return NextResponse.json(result);
+  return NextResponse.json(result, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function PUT(req: NextRequest) {
@@ -40,6 +43,8 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidatePath("/");
+  revalidatePath("/ctrl-portf");
   return NextResponse.json({
     source: "remote",
     settings: data.value,
