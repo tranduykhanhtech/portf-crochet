@@ -139,3 +139,66 @@ create policy "Authenticated can delete crochet media"
   for delete
   to authenticated
   using (bucket_id = 'crochet-media');
+
+-- 6. Admin Roles (admin / marketing) & Activity Logs
+create table if not exists public.portf_admin_roles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
+  role text not null default 'marketing' check (role in ('admin', 'marketing')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.portf_admin_roles enable row level security;
+
+drop policy if exists "Authenticated can read admin roles" on public.portf_admin_roles;
+create policy "Authenticated can read admin roles"
+  on public.portf_admin_roles
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Admins manage roles" on public.portf_admin_roles;
+create policy "Admins manage roles"
+  on public.portf_admin_roles
+  for all
+  to authenticated
+  using (
+    not exists (select 1 from public.portf_admin_roles)
+    or exists (
+      select 1 from public.portf_admin_roles r
+      where r.user_id = auth.uid() and r.role = 'admin'
+    )
+  )
+  with check (
+    not exists (select 1 from public.portf_admin_roles)
+    or exists (
+      select 1 from public.portf_admin_roles r
+      where r.user_id = auth.uid() and r.role = 'admin'
+    )
+  );
+
+create table if not exists public.portf_activity_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_email text not null,
+  actor_role text not null default 'admin',
+  site text not null check (site in ('crochet', 'study', 'system')),
+  action text not null,
+  target text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.portf_activity_logs enable row level security;
+
+drop policy if exists "Authenticated can read activity logs" on public.portf_activity_logs;
+create policy "Authenticated can read activity logs"
+  on public.portf_activity_logs
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Authenticated can insert activity logs" on public.portf_activity_logs;
+create policy "Authenticated can insert activity logs"
+  on public.portf_activity_logs
+  for insert
+  to authenticated
+  with check (true);

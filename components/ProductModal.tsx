@@ -22,10 +22,10 @@ interface ProductModalProps {
 }
 
 const statusStyles: Record<CrochetProduct["status"], string> = {
-  in_stock: "bg-[#f2ff5a] text-[#11110f] border-[#11110f]/15",
-  made_to_order: "bg-[#11110f] text-white border-[#11110f]",
-  custom_only: "bg-[#ded8c9] text-[#11110f] border-[#11110f]/15",
-  sold_out: "bg-black/10 text-[#5b5a54] border-black/10",
+  in_stock: "bg-[#f5d8c8] text-[#231b17] border-[#231b17]/15",
+  made_to_order: "bg-[#231b17] text-white border-[#231b17]",
+  custom_only: "bg-[#e6d7c8] text-[#231b17] border-[#231b17]/15",
+  sold_out: "bg-black/10 text-[#655952] border-black/10",
 };
 
 export function ProductModal({
@@ -81,20 +81,20 @@ export function ProductModal({
       onClick={onClose}
     >
       <div
-        className="modal-enter relative max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-[1.75rem] border border-black/10 bg-[#f7f5ef] text-[#11110f] shadow-2xl"
+        className="modal-enter relative max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-[1.75rem] border border-black/10 bg-[#faf6f1] text-[#231b17] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t.productModal.close}
-          className="absolute right-4 top-4 z-10 grid size-10 cursor-pointer place-items-center rounded-full border border-black/15 bg-[#f7f5ef]/90 text-[#11110f] backdrop-blur transition hover:bg-[#11110f] hover:text-white"
+          className="absolute right-4 top-4 z-10 grid size-10 cursor-pointer place-items-center rounded-full border border-black/15 bg-[#faf6f1]/90 text-[#231b17] backdrop-blur transition hover:bg-[#231b17] hover:text-white"
         >
           <X className="size-4" />
         </button>
 
         <div className="grid md:grid-cols-[0.95fr_1.05fr]">
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e9e4d8] md:aspect-auto md:min-h-[460px]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe5da] md:aspect-auto md:min-h-[460px]">
             <Image
               src={product.image_url}
               alt={title}
@@ -111,7 +111,7 @@ export function ProductModal({
 
           <div className="flex flex-col justify-between p-6 md:p-8">
             <div>
-              <div className="flex flex-wrap items-center gap-2 pr-10 text-xs font-semibold uppercase tracking-[0.14em] text-[#77756c]">
+              <div className="flex flex-wrap items-center gap-2 pr-10 text-xs font-semibold uppercase tracking-[0.14em] text-[#85766d]">
                 <span>{categoryLabels[product.category][locale]}</span>
                 <span>·</span>
                 <span>
@@ -130,45 +130,45 @@ export function ProductModal({
                     : priceNote || statusLabels[product.status][locale]}
                 </p>
                 {product.price_vnd && (
-                  <span className="text-xs text-[#77756c]">
+                  <span className="text-xs text-[#85766d]">
                     {priceNote ? priceNote : locale === "en" ? formatUsdApprox(product.price_vnd) : ""}
                   </span>
                 )}
               </div>
 
-              <p className="mt-4 text-sm leading-6 text-[#5b5a54]">{description}</p>
+              <p className="mt-4 text-sm leading-6 text-[#655952]">{description}</p>
 
               <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-black/10 py-4 text-xs">
                 <div>
-                  <dt className="uppercase tracking-[0.12em] text-[#77756c]">
+                  <dt className="uppercase tracking-[0.12em] text-[#85766d]">
                     {t.productModal.material}
                   </dt>
-                  <dd className="mt-1 font-medium text-[#11110f]">{material}</dd>
+                  <dd className="mt-1 font-medium text-[#231b17]">{material}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase tracking-[0.12em] text-[#77756c]">
+                  <dt className="uppercase tracking-[0.12em] text-[#85766d]">
                     {t.productModal.size}
                   </dt>
-                  <dd className="mt-1 font-medium text-[#11110f]">{size}</dd>
+                  <dd className="mt-1 font-medium text-[#231b17]">{size}</dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="uppercase tracking-[0.12em] text-[#77756c]">
+                  <dt className="uppercase tracking-[0.12em] text-[#85766d]">
                     {t.productModal.leadTime}
                   </dt>
-                  <dd className="mt-1 font-medium text-[#11110f]">{leadTime}</dd>
+                  <dd className="mt-1 font-medium text-[#231b17]">{leadTime}</dd>
                 </div>
               </dl>
 
               {product.colors.length > 0 && (
                 <div className="mt-4">
-                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#77756c]">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#85766d]">
                     {t.productModal.colors}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {product.colors.map((color) => (
                       <span
                         key={color}
-                        className="rounded-full border border-black/15 bg-white px-3 py-1 text-xs text-[#11110f]"
+                        className="rounded-full border border-black/15 bg-white px-3 py-1 text-xs text-[#231b17]"
                       >
                         {color}
                       </span>
@@ -180,14 +180,14 @@ export function ProductModal({
 
             <div className="mt-6 border-t border-black/10 pt-5">
               <p className="text-sm font-semibold">{t.productModal.orderTitle}</p>
-              <p className="mt-1 text-xs text-[#66645e]">{t.productModal.orderHint}</p>
+              <p className="mt-1 text-xs text-[#6d5f57]">{t.productModal.orderHint}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <a
                   href={activeContact.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#11110f] bg-[#11110f] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#f2ff5a] hover:text-[#11110f]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#231b17] bg-[#231b17] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#f5d8c8] hover:text-[#231b17]"
                 >
                   <InstagramMark className="size-4" />
                   Instagram
@@ -198,7 +198,7 @@ export function ProductModal({
                     orderMessage,
                     activeContact.email
                   )}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#11110f]/20 bg-white px-4 py-2.5 text-xs font-medium text-[#11110f] transition hover:border-[#11110f] hover:bg-[#e9e4d8]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#231b17]/20 bg-white px-4 py-2.5 text-xs font-medium text-[#231b17] transition hover:border-[#231b17] hover:bg-[#efe5da]"
                 >
                   <Mail className="size-4" />
                   Email
@@ -208,7 +208,7 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-black/25 bg-transparent px-4 py-2 text-xs font-medium text-[#5b5a54] transition hover:border-black hover:text-[#11110f]"
+                className="mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-black/25 bg-transparent px-4 py-2 text-xs font-medium text-[#655952] transition hover:border-black hover:text-[#231b17]"
               >
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                 {copied ? t.productModal.copied : t.productModal.copyMessage}

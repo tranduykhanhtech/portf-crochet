@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnamPro.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full overflow-x-clip bg-[#f7f5ef] text-[#11110f] font-sans">
+      <body className="min-h-full overflow-x-clip bg-[#faf6f1] text-[#231b17] font-sans">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #f7f5ef;
-  --color-sand: #e9e4d8;
-  --color-sand-deep: #ded8c9;
-  --color-ink: #11110f;
-  --color-muted: #5b5a54;
-  --color-muted-soft: #77756c;
-  --color-lime: #f2ff5a;
+  --color-cream: #faf6f1;
+  --color-sand: #efe5da;
+  --color-sand-deep: #e6d7c8;
+  --color-ink: #1f1916;
+  --color-ink-dark: #231b17;
+  --color-muted: #655952;
+  --color-muted-soft: #85766d;
+  --color-accent: #c46547;
+  --color-accent-soft: #f5d8c8;
   --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
   --font-serif: var(--font-playfair-display), Georgia, serif;
 }
 
 :root {
-  color: #11110f;
-  background: #f7f5ef;
+  color: #1f1916;
+  background: #faf6f1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -27,8 +29,8 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: #f7f5ef;
-  color: #11110f;
+  background: #faf6f1;
+  color: #1f1916;
   font-family: var(--font-be-vietnam-pro), system-ui, sans-serif;
 }
 
@@ -46,6 +48,11 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Signature tactile craft detail: subtle dashed stitch divider */
+.stitch-rule {
+  border-top: 1px dashed rgb(31 25 22 / 20%);
+}
+
 .nav-link {
   position: relative;
 }
@@ -55,9 +62,9 @@ a {
   right: 0;
   bottom: -0.35rem;
   left: 0;
-  height: 1px;
+  height: 1.5px;
   content: "";
-  background: currentColor;
+  background: #c46547;
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 220ms ease;
@@ -79,8 +86,9 @@ a {
 }
 
 .primary-cta:hover {
-  color: #11110f;
-  background-color: #f2ff5a;
+  color: #1f1916;
+  background-color: #f5d8c8;
+  border-color: #c46547;
   transform: translateY(-1px);
 }
 
@@ -90,7 +98,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #11110f;
+  outline: 2px solid #c46547;
   outline-offset: 3px;
 }
 
@@ -172,8 +180,8 @@ select:focus-visible {
 }
 
 ::selection {
-  color: #11110f;
-  background: #f2ff5a;
+  color: #1f1916;
+  background: #f5d8c8;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,7 +21,30 @@ export interface CareItem {
   detail_en: string;
 }
 
+export interface MaintenanceConfig {
+  enabled: boolean;
+  title: LocalizedText;
+  message: LocalizedText;
+  eta: LocalizedText;
+}
+
+export interface AnnouncementConfig {
+  enabled: boolean;
+  text: LocalizedText;
+  ctaLabel: LocalizedText;
+  href: string;
+}
+
+export interface SeoConfig {
+  title: LocalizedText;
+  description: LocalizedText;
+  ogImage: string;
+}
+
 export interface SiteSettings {
+  maintenance: MaintenanceConfig;
+  announcement: AnnouncementConfig;
+  seo: SeoConfig;
   contact: {
     instagramHandle: string;
     instagramUrl: string;
@@ -84,6 +107,41 @@ export interface SiteSettings {
 }
 
 export const defaultSiteSettings: SiteSettings = {
+  maintenance: {
+    enabled: false,
+    title: {
+      vi: "Portf Crochet đang tạm nghỉ bảo trì.",
+      en: "Portf Crochet is taking a short break.",
+    },
+    message: {
+      vi: "Tụi mình đang cập nhật thêm mẫu len mới và tối ưu trải nghiệm xem sản phẩm. Bạn vẫn có thể nhắn trực tiếp qua Instagram hoặc Email bên dưới nhé!",
+      en: "We are refreshing new handmade pieces and polishing the showcase. You can still reach us directly via Instagram or Email below!",
+    },
+    eta: {
+      vi: "Sẽ quay lại sớm nhất có thể",
+      en: "Back online shortly",
+    },
+  },
+  announcement: {
+    enabled: false,
+    text: {
+      vi: "Đang nhận đặt trước các mẫu hoa len & quà tặng thủ công.",
+      en: "Now accepting pre-orders for handmade crochet flowers & gifts.",
+    },
+    ctaLabel: { vi: "Xem ngay", en: "View" },
+    href: "#collection",
+  },
+  seo: {
+    title: {
+      vi: "Portf Crochet — Thủ công từ sợi len",
+      en: "Portf Crochet — Handmade Crochet Studio",
+    },
+    description: {
+      vi: "Trưng bày túi len, hoa len, thú bông amigurumi và phụ kiện thủ công thuộc hệ sinh thái Portf.",
+      en: "Handmade crochet bags, flowers, amigurumi, and gifts inside the Portf ecosystem.",
+    },
+    ogImage: "/images/hero-crochet.jpg",
+  },
   contact: {
     instagramHandle: "@dii.khnah",
     instagramUrl: "https://www.instagram.com/dii.khnah/",
@@ -288,6 +346,23 @@ export function pickText(text: LocalizedText | undefined, locale: Locale, fallba
 export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
   if (!partial) return defaultSiteSettings;
   return {
+    maintenance: {
+      enabled: Boolean(partial.maintenance?.enabled),
+      title: partial.maintenance?.title ?? defaultSiteSettings.maintenance.title,
+      message: partial.maintenance?.message ?? defaultSiteSettings.maintenance.message,
+      eta: partial.maintenance?.eta ?? defaultSiteSettings.maintenance.eta,
+    },
+    announcement: {
+      enabled: Boolean(partial.announcement?.enabled),
+      text: partial.announcement?.text ?? defaultSiteSettings.announcement.text,
+      ctaLabel: partial.announcement?.ctaLabel ?? defaultSiteSettings.announcement.ctaLabel,
+      href: partial.announcement?.href ?? defaultSiteSettings.announcement.href,
+    },
+    seo: {
+      title: partial.seo?.title ?? defaultSiteSettings.seo.title,
+      description: partial.seo?.description ?? defaultSiteSettings.seo.description,
+      ogImage: partial.seo?.ogImage ?? defaultSiteSettings.seo.ogImage,
+    },
     contact: { ...defaultSiteSettings.contact, ...(partial.contact ?? {}) },
     hero: { ...defaultSiteSettings.hero, ...(partial.hero ?? {}) },
     overview: {

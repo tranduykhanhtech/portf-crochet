@@ -19,6 +19,7 @@ import {
   InstagramMark,
 } from "./BrandIcons";
 import { ProductModal } from "./ProductModal";
+import { MaintenanceView } from "./MaintenanceView";
 
 const categories: Array<ProductCategory | "all"> = [
   "all",
@@ -30,10 +31,10 @@ const categories: Array<ProductCategory | "all"> = [
 ];
 
 const statusBadgeStyles: Record<CrochetProduct["status"], string> = {
-  in_stock: "bg-[#f2ff5a] text-[#11110f] border-[#11110f]/15",
-  made_to_order: "bg-[#11110f] text-white border-[#11110f]",
-  custom_only: "bg-[#ded8c9] text-[#11110f] border-[#11110f]/15",
-  sold_out: "bg-white/90 text-[#5b5a54] border-black/15",
+  in_stock: "bg-[#f5d8c8] text-[#231b17] border-[#231b17]/15",
+  made_to_order: "bg-[#231b17] text-white border-[#231b17]",
+  custom_only: "bg-[#e6d7c8] text-[#231b17] border-[#231b17]/15",
+  sold_out: "bg-white/90 text-[#655952] border-black/15",
 };
 
 interface CrochetShowcaseProps {
@@ -72,7 +73,7 @@ function MobileNavigation({
         <button
           type="button"
           onClick={toggleLocale}
-          className="flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#11110f] bg-[#f7f5ef] text-[0.65rem] font-semibold uppercase text-[#11110f] shadow-md transition-[transform,opacity] duration-200"
+          className="flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#231b17] bg-[#faf6f1] text-[0.65rem] font-semibold uppercase text-[#231b17] shadow-md transition-[transform,opacity] duration-200"
           style={{
             opacity: isOpen ? 1 : 0,
             transform: isOpen ? "translate3d(0,0,0) scale(1)" : "translate3d(0,10px,0) scale(0.95)",
@@ -90,8 +91,8 @@ function MobileNavigation({
             onClick={() => setIsOpen(false)}
             className={`flex size-12 flex-col items-center justify-center rounded-full border text-[0.55rem] font-semibold shadow-md transition-[transform,opacity] duration-200 ${
               activeSection === item.id
-                ? "border-[#11110f] bg-[#f2ff5a] text-[#11110f]"
-                : "border-[#11110f] bg-[#11110f] text-white"
+                ? "border-[#231b17] bg-[#f5d8c8] text-[#231b17]"
+                : "border-[#231b17] bg-[#231b17] text-white"
             }`}
             style={{
               opacity: isOpen ? 1 : 0,
@@ -107,7 +108,7 @@ function MobileNavigation({
           href={parentUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex size-12 items-center justify-center rounded-full border border-[#11110f] bg-[#ded8c9] text-[0.5rem] font-semibold text-[#11110f] shadow-md transition-[transform,opacity] duration-200"
+          className="flex size-12 items-center justify-center rounded-full border border-[#231b17] bg-[#e6d7c8] text-[0.5rem] font-semibold text-[#231b17] shadow-md transition-[transform,opacity] duration-200"
           style={{
             opacity: isOpen ? 1 : 0,
             transform: isOpen ? "translate3d(0,0,0) scale(1)" : "translate3d(0,10px,0) scale(0.95)",
@@ -122,7 +123,7 @@ function MobileNavigation({
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="relative z-10 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-[#11110f] bg-[#f2ff5a] text-[#11110f] shadow-md"
+        className="relative z-10 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-[#231b17] bg-[#f5d8c8] text-[#231b17] shadow-md"
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close menu" : "Open menu"}
       >
@@ -162,6 +163,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
 
   // Active section tracker & scroll-to-top visibility
   useEffect(() => {
+    if (s.maintenance?.enabled) return;
     const sectionIds = ["top", "overview", "collection", "about", "care", "contact"];
     const updateActive = () => {
       const marker = window.scrollY + 130;
@@ -180,10 +182,11 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       window.removeEventListener("scroll", updateActive);
       window.removeEventListener("resize", updateActive);
     };
-  }, []);
+  }, [s.maintenance?.enabled]);
 
   // Scroll reveal observer mirroring portf.io.vn
   useEffect(() => {
+    if (s.maintenance?.enabled) return;
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -202,7 +205,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
     );
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [s.maintenance?.enabled]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -221,10 +224,27 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
     });
   }, [initialProducts, activeCategory, searchQuery]);
 
+  if (s.maintenance?.enabled) {
+    return <MaintenanceView settings={s} />;
+  }
+
   return (
-    <main className="overflow-x-clip bg-[#f7f5ef] text-[#11110f]">
+    <main className="overflow-x-clip bg-[#faf6f1] text-[#231b17]">
+      {s.announcement?.enabled && pickText(s.announcement.text, locale) && (
+        <div className="bg-[#c46547] px-4 py-2 text-center text-xs font-medium text-white">
+          <span>{pickText(s.announcement.text, locale)}</span>
+          {pickText(s.announcement.ctaLabel, locale) && s.announcement.href && (
+            <a
+              href={s.announcement.href}
+              className="ml-2.5 inline-flex items-center gap-1 rounded-full bg-white/18 px-2.5 py-0.5 text-[0.7rem] font-semibold text-white underline-offset-2 transition hover:bg-white/30"
+            >
+              {pickText(s.announcement.ctaLabel, locale)} →
+            </a>
+          )}
+        </div>
+      )}
       {/* Sticky Frosted Header matching portf.io.vn */}
-      <header className="sticky inset-x-0 top-0 z-50 border-b border-black/10 bg-[#f7f5ef]/90 backdrop-blur-xl">
+      <header className="sticky inset-x-0 top-0 z-50 border-b border-black/10 bg-[#faf6f1]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-4 md:px-10 lg:px-16">
           <div className="flex shrink-0 items-center gap-3">
             <a href="#top" className="block" aria-label="Portf Crochet — Home">
@@ -241,7 +261,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               href={s.contact.parentUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1 rounded-full border border-black/12 bg-[#e9e4d8]/75 px-3 py-1 text-[0.68rem] font-medium text-[#5b5a54] transition hover:border-[#11110f] hover:bg-[#11110f] hover:text-white xl:inline-flex"
+              className="hidden items-center gap-1 rounded-full border border-black/12 bg-[#efe5da]/75 px-3 py-1 text-[0.68rem] font-medium text-[#655952] transition hover:border-[#231b17] hover:bg-[#231b17] hover:text-white xl:inline-flex"
               title={t.backToParent}
             >
               <span>portf.io.vn</span>
@@ -289,7 +309,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
             <button
               type="button"
               onClick={toggleLocale}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white/80 px-3 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#11110f] transition hover:border-[#11110f] hover:bg-[#e9e4d8]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/15 bg-white/80 px-3 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#231b17] transition hover:border-[#231b17] hover:bg-[#efe5da]"
               aria-label="Toggle language VI / EN"
             >
               <Globe className="size-3.5" />
@@ -300,7 +320,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
 
             <a
               href="#contact"
-              className="primary-cta group hidden items-center gap-2 rounded-full border border-[#11110f] bg-[#11110f] px-5 py-2.5 text-sm font-medium text-white sm:inline-flex"
+              className="primary-cta group hidden items-center gap-2 rounded-full border border-[#231b17] bg-[#231b17] px-5 py-2.5 text-sm font-medium text-white sm:inline-flex"
             >
               <span>{pickText(s.hero.headerCta, locale)}</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -318,13 +338,13 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       >
         <div className="flex h-full flex-col justify-center">
           <div className="hero-enter hero-enter-1 mb-5 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]">
-            <span className="h-px w-8 bg-[#11110f]" />
-            <span>{pickText(s.hero.eyebrow, locale)}</span>
+            <span className="h-[1.5px] w-8 border-t-2 border-dashed border-[#c46547]" />
+            <span className="text-[#c46547]">{pickText(s.hero.eyebrow, locale)}</span>
             <a
               href={s.contact.parentUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-black/15 bg-[#e9e4d8] px-2.5 py-0.5 text-[0.65rem] tracking-[0.06em] text-[#5b5a54] transition hover:bg-[#11110f] hover:text-white"
+              className="rounded-full border border-black/15 bg-[#efe5da] px-2.5 py-0.5 text-[0.65rem] tracking-[0.06em] text-[#655952] transition hover:bg-[#231b17] hover:text-white"
             >
               by Portf ↗
             </a>
@@ -333,18 +353,18 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
           <h1 className="hero-enter hero-enter-2 max-w-[760px] text-[clamp(3rem,6.8vw,6.8rem)] font-medium leading-[0.94] tracking-[-0.055em]">
             {pickText(s.hero.titleLine1, locale)}
             <br />
-            <span className="font-serif font-normal italic tracking-[-0.03em] text-[#5b5a54]">
+            <span className="font-serif font-normal italic tracking-[-0.03em] text-[#655952]">
               {pickText(s.hero.titleLine2, locale)}
             </span>
           </h1>
 
           <div className="hero-enter hero-enter-3 mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-md text-base leading-7 text-[#5b5a54]">
+            <p className="max-w-md text-base leading-7 text-[#655952]">
               {pickText(s.hero.description, locale)}
             </p>
             <a
               href="#collection"
-              className="group flex shrink-0 items-center gap-3 border-b border-[#11110f] pb-2 text-sm font-semibold"
+              className="group flex shrink-0 items-center gap-3 border-b border-[#231b17] pb-2 text-sm font-semibold"
             >
               {pickText(s.hero.secondaryCta, locale)}
               <span className="transition-transform group-hover:translate-x-1">
@@ -354,7 +374,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
           </div>
         </div>
 
-        <div className="hero-enter hero-enter-2 relative min-h-[380px] overflow-hidden rounded-[1.75rem] bg-[#e9e4d8] lg:h-[min(620px,calc(100svh-130px))] lg:min-h-0">
+        <div className="hero-enter hero-enter-2 relative min-h-[380px] overflow-hidden rounded-[2rem] border border-[#c46547]/15 bg-[#efe5da] lg:h-[min(620px,calc(100svh-130px))] lg:min-h-0">
           <Image
             src={s.hero.imageUrl || "/images/hero-crochet.jpg"}
             alt={pickText(s.hero.imageTitle, locale)}
@@ -373,7 +393,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
             <a
               href="#collection"
               aria-label={t.hero.imageAria}
-              className="group grid size-12 shrink-0 place-items-center rounded-full bg-[#f2ff5a] text-[#11110f] transition hover:scale-105 hover:bg-white"
+              className="group grid size-12 shrink-0 place-items-center rounded-full bg-[#f5d8c8] text-[#231b17] transition hover:scale-105 hover:bg-white"
             >
               <span className="transition-transform group-hover:translate-x-1">
                 <ArrowIcon />
@@ -386,7 +406,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       {/* Dark Overview Metrics Strip */}
       <section
         id="overview"
-        className="scroll-mt-[80px] bg-[#11110f] px-6 py-20 text-white md:px-10 lg:px-16 lg:py-24"
+        className="scroll-mt-[80px] bg-[#231b17] px-6 py-20 text-white md:px-10 lg:px-16 lg:py-24"
       >
         <div className="mx-auto w-full max-w-[1440px]" data-reveal>
           <div className="grid gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-end">
@@ -429,7 +449,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       {/* Showcase Collection Section */}
       <section
         id="collection"
-        className="scroll-mt-[80px] bg-[#e9e4d8] px-6 py-20 md:px-10 lg:px-16 lg:py-24"
+        className="scroll-mt-[80px] bg-[#efe5da] px-6 py-20 md:px-10 lg:px-16 lg:py-24"
       >
         <div className="mx-auto max-w-[1440px]" data-reveal>
           <div className="grid gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-end">
@@ -443,14 +463,14 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                   {pickText(s.collection.titleLine2, locale)}
                 </span>
               </h2>
-              <p className="max-w-sm text-sm leading-6 text-[#66645e]">
+              <p className="max-w-sm text-sm leading-6 text-[#6d5f57]">
                 {pickText(s.collection.subtitle, locale)}
               </p>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="mt-10 flex flex-col gap-4 border-y border-black/15 py-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-10 flex flex-col gap-4 border-y border-dashed border-[#231b17]/20 py-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               {categories.map((cat) => {
                 const isActive = activeCategory === cat;
@@ -461,8 +481,8 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                     onClick={() => setActiveCategory(cat)}
                     className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition ${
                       isActive
-                        ? "border-[#11110f] bg-[#11110f] text-white"
-                        : "border-black/15 bg-[#f7f5ef] text-[#11110f] hover:border-[#11110f]"
+                        ? "border-[#231b17] bg-[#231b17] text-white"
+                        : "border-black/15 bg-[#faf6f1] text-[#231b17] hover:border-[#231b17]"
                     }`}
                   >
                     {categoryLabels[cat][locale]}
@@ -473,51 +493,51 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
 
             <div className="flex items-center gap-3">
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#77756c]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#85766d]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.collection.searchPlaceholder}
-                  className="w-full rounded-full border border-black/15 bg-[#f7f5ef] py-2 pl-10 pr-4 text-xs text-[#11110f] placeholder:text-[#77756c] focus:border-[#11110f] focus:outline-none"
+                  className="w-full rounded-full border border-black/15 bg-[#faf6f1] py-2 pl-10 pr-4 text-xs text-[#231b17] placeholder:text-[#85766d] focus:border-[#231b17] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#66645e]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6d5f57]">
             <p>
               {t.collection.showingPrefix}{" "}
-              <strong className="font-semibold text-[#11110f]">{filteredProducts.length}</strong>{" "}
+              <strong className="font-semibold text-[#231b17]">{filteredProducts.length}</strong>{" "}
               {t.collection.showingSuffix}
             </p>
           </div>
 
           {/* Product Grid */}
           {initialProducts.length === 0 ? (
-            <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#f7f5ef] px-6 py-16 text-center">
+            <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#faf6f1] px-6 py-16 text-center">
               <p className="text-lg font-medium">
                 {locale === "vi"
                   ? "Bộ sưu tập đang được cập nhật"
                   : "Our collection is being updated"}
               </p>
-              <p className="mt-2 text-sm text-[#66645e]">
+              <p className="mt-2 text-sm text-[#6d5f57]">
                 {locale === "vi"
                   ? "Nhắn trực tiếp qua Instagram hoặc Email bên dưới để hỏi các mẫu mới nhất nhé."
                   : "Message us on Instagram or Email below to see the latest handmade pieces."}
               </p>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#f7f5ef] px-6 py-16 text-center">
+            <div className="mt-10 rounded-[1.5rem] border border-dashed border-black/20 bg-[#faf6f1] px-6 py-16 text-center">
               <p className="text-lg font-medium">{t.collection.emptyTitle}</p>
-              <p className="mt-2 text-sm text-[#66645e]">{t.collection.emptyDesc}</p>
+              <p className="mt-2 text-sm text-[#6d5f57]">{t.collection.emptyDesc}</p>
               <button
                 type="button"
                 onClick={() => {
                   setActiveCategory("all");
                   setSearchQuery("");
                 }}
-                className="mt-5 cursor-pointer rounded-full bg-[#11110f] px-5 py-2.5 text-xs font-medium text-white transition hover:bg-[#f2ff5a] hover:text-[#11110f]"
+                className="mt-5 cursor-pointer rounded-full bg-[#231b17] px-5 py-2.5 text-xs font-medium text-white transition hover:bg-[#f5d8c8] hover:text-[#231b17]"
               >
                 {t.collection.resetFilter}
               </button>
@@ -532,7 +552,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                 return (
                   <article
                     key={product.id}
-                    className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-black/8 bg-[#f7f5ef] transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-black/8 bg-[#faf6f1] transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                   >
                     <div
                       role="button"
@@ -544,7 +564,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                           setSelectedProduct(product);
                         }
                       }}
-                      className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#ded8c9]"
+                      className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#e6d7c8]"
                     >
                       <Image
                         src={product.image_url}
@@ -562,7 +582,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
 
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#77756c]">
+                        <div className="flex items-center justify-between gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#85766d]">
                           <span>{categoryLabels[product.category][locale]}</span>
                           <span>{product.code}</span>
                         </div>
@@ -575,12 +595,12 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                             {title}
                           </button>
                         </h3>
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#5b5a54]">
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#655952]">
                           {summary}
                         </p>
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-black/10 pt-4">
+                      <div className="stitch-rule mt-5 flex items-center justify-between gap-3 pt-4">
                         <div>
                           <p className="text-base font-semibold tracking-[-0.015em]">
                             {product.price_vnd
@@ -588,7 +608,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                               : priceNote || statusLabels[product.status][locale]}
                           </p>
                           {product.price_vnd && locale === "en" && (
-                            <p className="text-[0.7rem] text-[#77756c]">
+                            <p className="text-[0.7rem] text-[#85766d]">
                               {formatUsdApprox(product.price_vnd)}
                             </p>
                           )}
@@ -596,7 +616,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                         <button
                           type="button"
                           onClick={() => setSelectedProduct(product)}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#11110f] bg-transparent px-4 py-2 text-xs font-semibold text-[#11110f] transition group-hover:bg-[#11110f] group-hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#231b17] bg-transparent px-4 py-2 text-xs font-semibold text-[#231b17] transition group-hover:bg-[#231b17] group-hover:text-white"
                         >
                           <span>{t.collection.viewDetail}</span>
                           <ArrowIcon className="size-3.5" />
@@ -614,7 +634,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       {/* Story / Ecosystem Section linking clearly back to Portf */}
       <section
         id="about"
-        className="scroll-mt-[80px] bg-[#11110f] px-6 py-20 text-white md:px-10 lg:px-16 lg:py-24"
+        className="scroll-mt-[80px] bg-[#231b17] px-6 py-20 text-white md:px-10 lg:px-16 lg:py-24"
       >
         <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[0.7fr_1.3fr]" data-reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.19em] text-white/50">
@@ -639,7 +659,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               href={s.contact.parentUrl}
               target="_blank"
               rel="noreferrer"
-              className="group mt-8 inline-flex items-center gap-3 border-b border-white pb-2 text-sm font-semibold text-white transition hover:border-[#f2ff5a] hover:text-[#f2ff5a]"
+              className="group mt-8 inline-flex items-center gap-3 border-b border-white pb-2 text-sm font-semibold text-white transition hover:border-[#f5d8c8] hover:text-[#f5d8c8]"
             >
               <span>{pickText(s.about.backCta, locale)}</span>
               <ArrowUpRightIcon className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -663,7 +683,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                 {pickText(s.care.title, locale)}
               </h2>
             </div>
-            <p className="max-w-xs text-sm leading-6 text-[#66645e]">
+            <p className="max-w-xs text-sm leading-6 text-[#6d5f57]">
               {pickText(s.care.subtitle, locale)}
             </p>
           </div>
@@ -674,7 +694,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               return (
                 <article
                   key={item.number}
-                  className="group border-b border-black/20 transition-colors md:hover:bg-[#f7f5ef]"
+                  className="group border-b border-black/20 transition-colors md:hover:bg-[#faf6f1]"
                 >
                   <button
                     type="button"
@@ -682,12 +702,12 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                     onClick={() => setOpenCare((curr) => (curr === item.number ? null : item.number))}
                     className="grid w-full cursor-pointer gap-4 py-7 text-left md:grid-cols-[0.22fr_0.78fr_1fr] md:items-center"
                   >
-                    <span className="text-xs text-[#77756c]">{item.number}</span>
+                    <span className="text-xs text-[#85766d]">{item.number}</span>
                     <h3 className="text-xl font-medium tracking-[-0.025em] md:text-2xl">
                       {locale === "vi" ? item.title_vi : item.title_en}
                     </h3>
                     <span className="flex items-center justify-between gap-6">
-                      <span className="max-w-lg text-sm leading-6 text-[#66645e]">
+                      <span className="max-w-lg text-sm leading-6 text-[#6d5f57]">
                         {locale === "vi" ? item.summary_vi : item.summary_en}
                       </span>
                       <span
@@ -707,7 +727,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="max-w-2xl pb-7 text-sm leading-7 text-[#5b5a54] md:ml-[22%]">
+                      <p className="max-w-2xl pb-7 text-sm leading-7 text-[#655952] md:ml-[22%]">
                         {locale === "vi" ? item.detail_vi : item.detail_en}
                       </p>
                     </div>
@@ -722,7 +742,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       {/* Contact Band */}
       <section
         id="contact"
-        className="relative scroll-mt-[80px] overflow-hidden bg-[#ded8c9] px-6 py-20 md:px-10 lg:px-16 lg:py-24"
+        className="relative scroll-mt-[80px] overflow-hidden bg-[#e6d7c8] px-6 py-20 md:px-10 lg:px-16 lg:py-24"
       >
         <div className="pointer-events-none absolute -right-24 -top-40 size-[32rem] rounded-full border border-black/10" />
         <div className="pointer-events-none absolute -right-5 -top-20 size-[22rem] rounded-full border border-black/10" />
@@ -737,7 +757,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               {pickText(s.contactSection.titleLine2, locale)}
             </span>
           </h2>
-          <p className="mt-5 max-w-md text-sm leading-6 text-[#5b5a54]">
+          <p className="mt-5 max-w-md text-sm leading-6 text-[#655952]">
             {pickText(s.contactSection.subtitle, locale)}
           </p>
 
@@ -746,7 +766,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               href={s.contact.instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="group flex flex-col justify-between rounded-[1.25rem] border border-[#11110f]/15 bg-[#f7f5ef] p-6 transition hover:-translate-y-1 hover:bg-[#11110f] hover:text-white"
+              className="group flex flex-col justify-between rounded-[1.25rem] border border-[#231b17]/15 bg-[#faf6f1] p-6 transition hover:-translate-y-1 hover:bg-[#231b17] hover:text-white"
             >
               <div className="flex items-center justify-between">
                 <InstagramMark className="size-6" />
@@ -754,7 +774,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               </div>
               <div className="mt-8">
                 <p className="text-lg font-medium">Instagram</p>
-                <p className="mt-1 text-xs text-[#66645e] group-hover:text-white/65">
+                <p className="mt-1 text-xs text-[#6d5f57] group-hover:text-white/65">
                   {s.contact.instagramHandle} · {pickText(s.contactSection.instagramDesc, locale)}
                 </p>
               </div>
@@ -762,7 +782,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
 
             <a
               href={buildMailtoHref("[Portf Crochet] Inquiry", "", s.contact.email)}
-              className="group flex flex-col justify-between rounded-[1.25rem] border border-[#11110f]/15 bg-[#f7f5ef] p-6 transition hover:-translate-y-1 hover:bg-[#11110f] hover:text-white"
+              className="group flex flex-col justify-between rounded-[1.25rem] border border-[#231b17]/15 bg-[#faf6f1] p-6 transition hover:-translate-y-1 hover:bg-[#231b17] hover:text-white"
             >
               <div className="flex items-center justify-between">
                 <Mail className="size-6" />
@@ -770,7 +790,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
               </div>
               <div className="mt-8">
                 <p className="text-lg font-medium">Email</p>
-                <p className="mt-1 text-xs text-[#66645e] group-hover:text-white/65">
+                <p className="mt-1 text-xs text-[#6d5f57] group-hover:text-white/65">
                   {s.contact.email}
                 </p>
               </div>
@@ -780,11 +800,11 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
       </section>
 
       {/* Ecosystem Footer — clean, zero admin links */}
-      <footer className="bg-[#11110f] text-white">
+      <footer className="bg-[#231b17] text-white">
         <div className="mx-auto max-w-[1440px] px-6 py-12 md:px-10 lg:px-16">
           <div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 md:flex-row">
             <div>
-              <span className="inline-flex rounded-lg bg-[#f7f5ef] px-2.5 py-2">
+              <span className="inline-flex rounded-lg bg-[#faf6f1] px-2.5 py-2">
                 <Image
                   src="/portf-crochet-logo.png"
                   alt="Portf Crochet"
@@ -825,7 +845,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
                   href={s.contact.parentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-white/70 transition hover:text-[#f2ff5a]"
+                  className="inline-flex items-center gap-1 text-white/70 transition hover:text-[#f5d8c8]"
                 >
                   {t.footer.parentSiteLabel}
                   <ArrowUpRightIcon className="size-3.5" />
@@ -865,7 +885,7 @@ export function CrochetShowcase({ initialProducts, siteSettings }: CrochetShowca
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="scroll-top-enter fixed bottom-6 right-6 z-40 hidden size-12 cursor-pointer place-items-center rounded-full border border-white/20 bg-[#11110f] text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#f2ff5a] hover:text-[#11110f] lg:grid"
+          className="scroll-top-enter fixed bottom-6 right-6 z-40 hidden size-12 cursor-pointer place-items-center rounded-full border border-white/20 bg-[#231b17] text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#f5d8c8] hover:text-[#231b17] lg:grid"
           aria-label="Scroll to top"
         >
           <span className="-rotate-90">
